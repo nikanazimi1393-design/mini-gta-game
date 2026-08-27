@@ -1,0 +1,6 @@
+{
+  "appId": "com.yasin.minigta",
+  "appName": "Mini GTA",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
