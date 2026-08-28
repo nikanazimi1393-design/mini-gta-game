@@ -1,0 +1,63 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/GameManager.cs" id="1_gm"]
+[ext_resource type="Script" path="res://Scripts/Player.cs" id="2_pl"]
+[ext_resource type="Script" path="res://Scripts/VehicleController.cs" id="3_vh"]
+[ext_resource type="Script" path="res://Scripts/PedestrianAI.cs" id="4_pd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_char"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_veh"]
+size = Vector3(2, 1, 4)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_gm")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
+shadow_enabled = true
+
+[node name="StaticBody3D_Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D_Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_pl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_char")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+
+[node name="Vehicle" type="VehicleBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0)
+script = ExtResource("3_vh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Vehicle"]
+shape = SubResource("BoxShape3D_veh")
+
+[node name="WheelFL" type="VehicleWheel3D" parent="Vehicle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.2, 1.2)
+use_as_steering = true
+
+[node name="WheelFR" type="VehicleWheel3D" parent="Vehicle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.2, 1.2)
+use_as_steering = true
+
+[node name="Pedestrian" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 4)
+script = ExtResource("4_pd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestrian"]
+shape = SubResource("CapsuleShape3D_char")
+
+[node name="FollowCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 4, 8)
