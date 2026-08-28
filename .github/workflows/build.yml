@@ -77,3 +77,4 @@ EXP
           name: OutlawCity-CSharp-APK
           path: build/android/*
           retention-days: 5
+# Build trigger
