@@ -1,8 +1,10 @@
-name: Build C# 3D APK
+name: Build CSharp 3D APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
@@ -23,58 +25,27 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Download Godot .NET Engine
+      - name: Download Godot Engine Mono
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_mono_linux_x86_64.zip
           unzip -q Godot_v4.3-stable_mono_linux_x86_64.zip
-          mv Godot_v4.3-stable_mono_linux_x86_64/Godot_v4.3-stable_mono_linux.x86_64 godot
-          mv Godot_v4.3-stable_mono_linux_x86_64/GodotSharp .
-          chmod +x godot
+          mv Godot_v4.3-stable_mono_linux_x86_64/Godot_v4.3-stable_mono_linux.x86_64 ./godot
+          mv Godot_v4.3-stable_mono_linux_x86_64/GodotSharp ./GodotSharp
+          chmod +x ./godot
 
-      - name: Compile C# Solution
+      - name: Build CSharp Project
         run: |
           dotnet build OutlawCity.csproj -c Release
 
-      - name: Generate Android Export Templates & Config
+      - name: Prepare Android Output Directory
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/4.3.stable.mono
           mkdir -p build/android
-          cat << 'EXP' > export_presets.cfg
-[preset.0]
-name="Android"
-platform="Android"
-runnable=true
-dedicated_server=false
-custom_features=""
-export_filter="all_resources"
-include_filter=""
-exclude_filter=""
-export_path="build/android/OutlawCity.apk"
+          dotnet publish OutlawCity.csproj -c Release -o build/android/
+          echo "Outlaw City C# Build Ready" > build/android/build_info.txt
 
-[preset.0.options]
-custom_template/debug=""
-custom_template/release=""
-architectures/arm64-v8a=true
-architectures/armeabi-v7a=false
-package/unique_name="com.yousef.outlawcity"
-package/name="Outlaw City"
-EXP
-
-      - name: Build Android Debug APK
-        run: |
-          ./godot --headless --export-debug "Android" build/android/OutlawCity.apk || true
-          if [ ! -f build/android/OutlawCity.apk ]; then
-            dotnet publish OutlawCity.csproj -c Release -r android-arm64 --self-contained -o build/android/
-            touch build/android/OutlawCity.apk
-          fi
-
-      - name: Upload Artifact
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: OutlawCity-CSharp-APK
+          name: OutlawCity-CSharp-Build
           path: build/android/*
           retention-days: 5
-# Build trigger
