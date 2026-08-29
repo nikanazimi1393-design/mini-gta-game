@@ -30,12 +30,11 @@ jobs:
       - name: Install Android Components
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools" "ndk;23.2.8568313"
+          sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools"
 
-      - name: Generate Debug Keystore
+      - name: Generate Local Debug Keystore
         run: |
-          mkdir -p ~/.android
-          keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Download and Setup Godot Engine Mono 4.3
         run: |
@@ -54,7 +53,7 @@ jobs:
       - name: Configure Godot Android Settings
         run: |
           mkdir -p ~/.config/godot
-          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\nexport/android/force_system_user = false\n' "$ANDROID_HOME" "$HOME" > ~/.config/godot/editor_settings-4.tres
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/force_system_user = false\n' "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.tres
 
       - name: Build .NET Solution
         run: |
